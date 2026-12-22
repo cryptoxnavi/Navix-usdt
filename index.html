@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Navix USDT Exchange — Instant INR ↔ USDT Desk</title>
+  <meta name="description" content="Navix USDT Exchange: Buy USDT at ₹95.00, deposit BEP20/TRC20 (50 USDT min), and sell USDT at tiered INR rates (₹112.00 – ₹115.00)." />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5f6fb;
+      --card: #ffffff;
+      --card-soft: #f8f7ff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #6d28d9;
+      --primary-dark: #5b21b6;
+      --primary-soft: #ede9fe;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 8px 24px rgba(17, 24, 39, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: 92px;
+      position: relative;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #6d28d9, #4f46e5);
+      color: #fff;
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-block { width: 100%; padding: 13px 16px; font-size: 14px; }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
+
+    /* Rate Ticker */
+    .ticker {
+      background: linear-gradient(90deg, #4c1d95, #6d28d9);
+      color: #fff;
+      padding: 8px 16px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ticker strong { font-weight: 800; }
+
+    /* Main Content */
+    .main {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .view { display: none; flex-direction: column; gap: 14px; }
+    .view.active { display: flex; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      background: linear-gradient(145deg, #4c1d95 0%, #6d28d9 58%, #2563eb 100%);
+      color: #fff;
+      border: none;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin: 0 0 6px;
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.9);
+      margin: 0 0 14px;
+      line-height: 1.45;
+    }
+
+    .balance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .balance-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 13px;
+      padding: 12px;
+    }
+
+    .balance-label {
+      font-size: 11px;
+      opacity: 0.85;
+      margin-bottom: 3px;
+    }
+
+    .balance-value {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .hero-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .muted { color: var(--muted); font-size: 12.5px; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-num { font-size: 17px; font-weight: 800; color: var(--primary-dark); }
+    .stat-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Step badges & inputs */
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .input, select {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.12);
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Rate & payout option cards */
+    .option-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .option-card {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .option-card.active {
+      border-color: var(--primary);
+      background: var(--card-soft);
+    }
+
+    .option-title { font-size: 13.5px; font-weight: 800; }
+    .option-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+    .radio-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .option-card.active .radio-dot {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* QR & Address Cards */
+    .qr-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .qr-card {
+      border: 1.5px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+      background: #fafafa;
+    }
+
+    .qr-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .lock-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--warning-soft);
+      color: #92400e;
+    }
+
+    .qr-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .qr-canvas {
+      width: 176px;
+      height: 176px;
+      border-radius: 8px;
+      image-rendering: pixelated;
+    }
+
+    .addr-box {
+      margin-top: 10px;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      word-break: break-all;
+      color: var(--text);
+    }
+
+    .alert {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .alert-warn { background: var(--warning-soft); color: #78350f; }
+    .alert-ok { background: var(--success-soft); color: #065f46; }
+    .alert-err { background: var(--danger-soft); color: #991b1b; }
+
+    /* Order items */
+    .order-item {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .order-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .status-pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--warning-soft);
+      color: #92400e;
+      font-weight: 700;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 10px;
+      z-index: 35;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-btn.active { color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 4px 8px 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">NX</div>
+        <div>
+          <div class="brand-title">Navix USDT</div>
+          <div class="brand-sub">Exchange Desk • cryptoxnavi/Navix-usdt</div>
+        </div>
+      </div>
+      <div class="top-actions" id="authHeaderActions">
+        <button class="btn btn-outline btn-sm" type="button" onclick="openOrdersModal()">Orders (<span id="orderCountBadge">0</span>)</button>
+        <button class="btn btn-soft btn-sm" type="button" onclick="openAuthModal('login')">Login</button>
+        <button class="btn btn-primary btn-sm" type="button" onclick="openAuthModal('signup')">Sign Up</button>
+      </div>
+    </header>
+
+    <!-- Live Rate Ticker -->
+    <div class="ticker">
+      <span>Buy: <strong>₹95.00</strong></span>
+      <span>Sell: <strong>₹112–₹115</strong></span>
+      <span>Min: <strong>50 USDT</strong></span>
+    </div>
+
+    <main class="main">
+      <!-- HOME TAB -->
+      <section class="view active" id="view-home">
+        <div class="card hero-card">
+          <div class="hero-pill">⚡ Instant INR ↔ USDT Desk • 24/7</div>
+          <h1 class="hero-title">Trade USDT at Best INR Rates</h1>
+          <p class="hero-sub">Buy USDT at fixed ₹95.00 via UPI, deposit BEP20/TRC20 (50 USDT min), and sell USDT to your UPI ID or Bank Account.</p>
+          <div class="balance-grid">
+            <div class="balance-box">
+              <div class="balance-label">Available USDT Balance</div>
+              <div class="balance-value" id="homeUsdtBalance">0.00 USDT</div>
+            </div>
+            <div class="balance-box">
+              <div class="balance-label">Est. Payout @ ₹112</div>
+              <div class="balance-value" id="homeInrEstimate">₹0.00</div>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-success" type="button" onclick="openBuyModal()">Buy @ ₹95</button>
+            <button class="btn btn-outline" type="button" onclick="switchTab('deposit')">Deposit</button>
+            <button class="btn btn-primary" type="button" onclick="switchTab('sell')">Sell USDT</button>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="stat-num">₹95.00</div>
+            <div class="stat-lbl">Fixed Buy Rate / USDT</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">₹112–₹115</div>
+            <div class="stat-lbl">Tiered Sell Rates / USDT</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">50 USDT</div>
+            <div class="stat-lbl">Minimum Deposit / Order</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">24/7</div>
+            <div class="stat-lbl">WhatsApp Desk Support</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">Quick Buy USDT (₹95.00)</h2>
+            <button class="btn btn-soft btn-sm" type="button" onclick="openBuyModal()">Open UPI QR</button>
+          </div>
+          <label class="field-label" for="quickBuyUsdt">USDT Quantity (Min 50 USDT)</label>
+          <input class="input" id="quickBuyUsdt" type="number" min="50" step="1" value="50" oninput="syncQuickBuy()" />
+          <div class="pills">
+            <button class="pill active" type="button" onclick="setQuickBuy(50)">50 USDT</button>
+            <button class="pill" type="button" onclick="setQuickBuy(100)">100 USDT</button>
+            <button class="pill" type="button" onclick="setQuickBuy(500)">500 USDT</button>
+            <button class="pill" type="button" onclick="setQuickBuy(1000)">1,000 USDT</button>
+          </div>
+          <div style="margin-top: 12px; display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700;">
+            <span>Total INR Payable:</span>
+            <span id="quickBuyInr">₹4,750.00</span>
+          </div>
+          <button class="btn btn-primary btn-block" style="margin-top: 12px;" type="button" onclick="openBuyModal(Number(document.getElementById('quickBuyUsdt').value) || 50)">
+            Proceed to UPI QR Checkout
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title">Recent Orders</h2>
+            <button class="btn btn-outline btn-sm" type="button" onclick="openOrdersModal()">View All</button>
+          </div>
+          <div id="homeOrdersList" class="option-list"></div>
+        </div>
+      </section>
+
+      <!-- DEPOSIT TAB -->
+      <section class="view" id="view-deposit">
+        <div class="card">
+          <div class="step-row">
+            <span class="step-num">1</span>
+            <h2 class="section-title">Deposit USDT (Min 50 USDT)</h2>
+          </div>
+          <p class="muted" style="margin: 0 0 12px;">Send USDT to either locked desk address below, then submit your TxHash or payment screenshot to credit your balance before selling.</p>
+
+          <div class="qr-grid">
+            <!-- BEP20 Locked Card -->
+            <div class="qr-card">
+              <div class="qr-head">
+                <div>
+                  <div class="option-title">BEP20 (BNB Smart Chain)</div>
+                  <div class="option-sub">Locked Desk Address</div>
+                </div>
+                <span class="lock-badge">Locked</span>
+              </div>
+              <div class="qr-box">
+                <canvas class="qr-canvas" id="qrBep20" width="176" height="176"></canvas>
+                <span class="muted">Scan for BEP20 USDT</span>
+              </div>
+              <div class="addr-box" id="bep20AddrText">0x93d922f60627d41A148b0Fd686Ca30A2157b75E5</div>
+              <button class="btn btn-soft btn-block" style="margin-top: 8px;" type="button" onclick="copyText('0x93d922f60627d41A148b0Fd686Ca30A2157b75E5', 'BEP20 address copied')">
+                Copy BEP20 Address
+              </button>
+            </div>
+
+            <!-- TRC20 Locked Card -->
+            <div class="qr-card">
+              <div class="qr-head">
+                <div>
+                  <div class="option-title">TRC20 (Tron Network)</div>
+                  <div class="option-sub">Locked Desk Address</div>
+                </div>
+                <span class="lock-badge">Locked</span>
+              </div>
+              <div class="qr-box">
+                <canvas class="qr-canvas" id="qrTrc20" width="176" height="176"></canvas>
+                <span class="muted">Scan for TRC20 USDT</span>
+              </div>
+              <div class="addr-box" id="trc20AddrText">TBNNnYF8ontBYZY3x68UjLpUH2t4waiVtF</div>
+              <button class="btn btn-soft btn-block" style="margin-top: 8px;" type="button" onclick="copyText('TBNNnYF8ontBYZY3x68UjLpUH2t4waiVtF', 'TRC20 address copied')">
+                Copy TRC20 Address
+              </button>
+            </div>
+          </div>
+
+          <div class="alert alert-warn" style="margin-top: 12px;">
+            Only send USDT on the matching network (BEP20 or TRC20). Minimum deposit is <strong>50 USDT</strong>.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="step-row">
+            <span class="step-num">2</span>
+            <h2 class="section-title">Submit Deposit Proof</h2>
+          </div>
+          <label class="field-label" for="depNetwork">Network</label>
+          <select id="depNetwork" style="margin-bottom: 10px;">
+            <option value="BEP20">BEP20 (BNB Smart Chain)</option>
+            <option value="TRC20">TRC20 (Tron Network)</option>
+          </select>
+
+          <label class="field-label" for="depAmount">Deposited Amount (USDT, Min 50)</label>
+          <input class="input" id="depAmount" type="number" min="50" step="0.01" value="50" style="margin-bottom: 10px;" />
+
+          <label class="field-label" for="depTxHash">Transaction Hash / TxID</label>
+          <input class="input" id="depTxHash" type="text" placeholder="Paste TxHash or UTR reference" style="margin-bottom: 10px;" />
+
+          <label class="field-label" for="depScreenshot">Or Upload Screenshot Fallback</label>
+          <input class="input" id="depScreenshot" type="file" accept="image/*" style="margin-bottom: 12px;" />
+
+          <button class="btn btn-primary btn-block" type="button" onclick="submitDeposit()">
+            Confirm & Credit Deposit Balance
+          </button>
+        </div>
+      </section>
+
+      <!-- SELL USDT TAB (No Deposit Address / QR Cards Here) -->
+      <section class="view" id="view-sell">
+        <div class="card">
+          <div class="step-row">
+            <span class="step-num">1</span>
+            <h2 class="section-title">Enter Sell Amount</h2>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+            <span class="muted">Available Balance: <strong id="sellAvailableBalance">0.00 USDT</strong></span>
+            <button class="btn btn-soft btn-sm" type="button" onclick="useMaxSellBalance()">Use Balance</button>
+          </div>
+          <input class="input" id="sellAmount" type="number" min="50" step="0.01" value="50" oninput="recalcSell()" />
+          <div class="pills">
+            <button class="pill" type="button" onclick="setSellAmount(50)">50 USDT</button>
+            <button class="pill" type="button" onclick="setSellAmount(100)">100 USDT</button>
+            <button class="pill" type="button" onclick="setSellAmount(500)">500 USDT</button>
+            <button class="pill" type="button" onclick="setSellAmount(1000)">1,000 USDT</button>
+          </div>
+          <div id="sellBalanceNote" class="alert alert-warn" style="margin-top: 10px;">
+            Deposit at least <strong>50 USDT</strong> in the Deposit tab (or buy via UPI) to credit your balance before selling.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="step-row">
+            <span class="step-num">2</span>
+            <h2 class="section-title">You Will Receive & Tier Rate</h2>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px;">
+            <span class="muted">Estimated INR Payout</span>
+            <span style="font-size: 22px; font-weight: 800; color: var(--success);" id="sellEstimatedInr">₹5,600.00</span>
+          </div>
+          <div class="option-list" id="sellTiersList">
+            <div class="option-card active" data-tier="t1" onclick="selectSellTier('t1')">
+              <div>
+                <div class="option-title">T1 Standard Desk • ₹112.00 / USDT</div>
+                <div class="option-sub">50 – 499 USDT</div>
+              </div>
+              <div class="radio-dot" id="dot-t1">✓</div>
+            </div>
+            <div class="option-card" data-tier="t2" onclick="selectSellTier('t2')">
+              <div>
+                <div class="option-title">T2 Pro Volume • ₹113.50 / USDT</div>
+                <div class="option-sub">500 – 999 USDT</div>
+              </div>
+              <div class="radio-dot" id="dot-t2"></div>
+            </div>
+            <div class="option-card" data-tier="t3" onclick="selectSellTier('t3')">
+              <div>
+                <div class="option-title">T3 Whale Desk • ₹115.00 / USDT</div>
+                <div class="option-sub">1,000+ USDT</div>
+              </div>
+              <div class="radio-dot" id="dot-t3"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="step-row">
+            <span class="step-num">3</span>
+            <h2 class="section-title">Select Payout Method</h2>
+          </div>
+          <div class="option-list">
+            <div class="option-card active" id="payoutOptUpi" onclick="selectPayoutMethod('upi')">
+              <div>
+                <div class="option-title">UPI Transfer</div>
+                <div class="option-sub">Instant payout to your UPI ID</div>
+              </div>
+              <div class="radio-dot" id="dot-upi">✓</div>
+            </div>
+            <div class="option-card" id="payoutOptBank" onclick="selectPayoutMethod('bank')">
+              <div>
+                <div class="option-title">Bank Transfer</div>
+                <div class="option-sub">IMPS / NEFT bank account payout</div>
+              </div>
+              <div class="radio-dot" id="dot-bank"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <div class="step-row" style="margin: 0;">
+              <span class="step-num">4</span>
+              <h2 class="section-title" id="payoutDetailsTitle">Account Details (UPI)</h2>
+            </div>
+            <button class="btn btn-soft btn-sm" type="button" onclick="switchTab('profile')">+ Manage</button>
+          </div>
+
+          <div id="sellUpiFields">
+            <label class="field-label" for="sellUpiId">Customer Payout UPI ID</label>
+            <input class="input" id="sellUpiId" type="text" placeholder="name@upi / mobile@ybl / paytm" oninput="saveDraftPayout()" />
+            <div class="pills" id="savedUpiPills"></div>
+          </div>
+
+          <div id="sellBankFields" style="display: none;">
+            <label class="field-label" for="sellBankHolder">Account Holder Name</label>
+            <input class="input" id="sellBankHolder" type="text" placeholder="Full Name" style="margin-bottom: 8px;" />
+            <label class="field-label" for="sellBankAcc">Account Number</label>
+            <input class="input" id="sellBankAcc" type="text" placeholder="Account Number" style="margin-bottom: 8px;" />
+            <label class="field-label" for="sellBankIfsc">IFSC Code</label>
+            <input class="input" id="sellBankIfsc" type="text" placeholder="e.g. HDFC0001234" />
+          </div>
+
+          <button class="btn btn-primary btn-block" style="margin-top: 14px;" type="button" onclick="submitSellOrder()">
+            Sell Now
+          </button>
+        </div>
+      </section>
+
+      <!-- REFERRAL TAB -->
+      <section class="view" id="view-referral">
+        <div class="card">
+          <h2 class="section-title" style="margin-bottom: 6px;">Referral Program</h2>
+          <p class="muted" style="margin: 0 0 12px;">Share your Navix USDT referral link and track your referrals.</p>
+          <div class="addr-box" id="refLinkBox">https://cryptoxnavi.github.io/Navix-usdt/?ref=NAVIX100</div>
+          <button class="btn btn-primary btn-block" style="margin-top: 10px;" type="button" onclick="copyRefLink()">
+            Copy Referral Link
+          </button>
+          <div class="stats-row" style="margin-top: 12px;">
+            <div class="stat-item">
+              <div class="stat-num" id="refCount">0</div>
+              <div class="stat-lbl">Invited Traders</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num" id="refEarned">₹0</div>
+              <div class="stat-lbl">Referral Rewards</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROFILE / KYC / SUPPORT TAB -->
+      <section class="view" id="view-profile">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" id="profileName">Guest Trader</h2>
+              <div class="muted" id="profileEmail">Not signed in • Local session active</div>
+            </div>
+            <span class="lock-badge" id="kycBadge">KYC Pending</span>
+          </div>
+
+          <label class="field-label" for="savedUpiInput">Saved UPI Payout IDs</label>
+          <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+            <input class="input" id="savedUpiInput" type="text" placeholder="Add UPI ID (e.g. user@okaxis)" />
+            <button class="btn btn-primary" type="button" onclick="addSavedUpi()">Save</button>
+          </div>
+          <div id="savedUpiList" class="pills" style="margin-bottom: 12px;"></div>
+
+          <label class="field-label" for="kycDocInput">KYC Verification (Aadhaar / PAN Upload)</label>
+          <input class="input" id="kycDocInput" type="file" accept="image/*,.pdf" onchange="markKycUploaded()" />
+        </div>
+
+        <div class="card">
+          <h2 class="section-title" style="margin-bottom: 8px;">24/7 Support Desk</h2>
+          <p class="muted" style="margin: 0 0 12px;">WhatsApp Support: <strong>+91 84419 35130</strong></p>
+          <a class="btn btn-wa btn-block" id="supportWaLink" href="https://wa.me/918441935130?text=Hello%20Navix%20USDT%20Support" target="_blank" rel="noopener">
+            Chat on WhatsApp (+91 84419 35130)
+          </a>
+        </div>
+      </section>
+
+      <div class="footer-note">
+        Navix USDT Exchange • GitHub Pages Ready (<code>cryptoxnavi/Navix-usdt</code>)
+      </div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">🏠<span>Home</span></button>
+      <button class="nav-btn" data-tab="deposit" onclick="switchTab('deposit')">⬇️<span>Deposit</span></button>
+      <button class="nav-btn" data-tab="sell" onclick="switchTab('sell')">💸<span>Sell USDT</span></button>
+      <button class="nav-btn" data-tab="referral" onclick="switchTab('referral')">🤝<span>Referral</span></button>
+      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile')">👤<span>Profile</span></button>
+    </nav>
+  </div>
+
+  <!-- BUY @ ₹95 UPI QR MODAL -->
+  <div class="modal-backdrop" id="buyModal">
+    <div class="modal">
+      <div class="section-head">
+        <h3 class="section-title">Buy USDT @ ₹95.00</h3>
+        <button class="btn btn-outline btn-sm" type="button" onclick="closeModal('buyModal')">✕</button>
+      </div>
+      <label class="field-label" for="buyModalUsdt">USDT Amount (Min 50 USDT)</label>
+      <input class="input" id="buyModalUsdt" type="number" min="50" step="1" value="50" oninput="updateBuyModal()" />
+      <div style="margin: 10px 0; font-size: 14px; font-weight: 800;">
+        Payable INR: <span id="buyModalInr">₹4,750.00</span>
+      </div>
+      <div class="qr-box" style="margin-bottom: 10px;">
+        <canvas class="qr-canvas" id="qrBuyUpi" width="176" height="176"></canvas>
+        <div style="font-size: 12px; font-weight: 700;">UPI ID: paytm.s27pqk4@pty</div>
+      </div>
+      <label class="field-label" for="buyUtrInput">UTR / Reference Number</label>
+      <input class="input" id="buyUtrInput" type="text" placeholder="Enter 12-digit UTR" style="margin-bottom: 10px;" />
+      <button class="btn btn-success btn-block" type="button" onclick="confirmBuyOrder()">
+        Submit Buy Order & Credit USDT
+      </button>
+    </div>
+  </div>
+
+  <!-- ORDERS MODAL -->
+  <div class="modal-backdrop" id="ordersModal">
+    <div class="modal">
+      <div class="section-head">
+        <h3 class="section-title">Order History</h3>
+        <button class="btn btn-outline btn-sm" type="button" onclick="closeModal('ordersModal')">✕</button>
+      </div>
+      <div id="modalOrdersList" class="option-list"></div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="section-head">
+        <h3 class="section-title" id="authModalTitle">Login</h3>
+        <button class="btn btn-outline btn-sm" type="button" onclick="closeModal('authModal')">✕</button>
+      </div>
+      <label class="field-label" for="authName">Full Name</label>
+      <input class="input" id="authName" type="text" placeholder="Your Name" style="margin-bottom: 8px;" />
+      <label class="field-label" for="authEmail">Email or Mobile</label>
+      <input class="input" id="authEmail" type="text" placeholder="you@example.com" style="margin-bottom: 8px;" />
+      <label class="field-label" for="authOtp">OTP Code (Demo)</label>
+      <input class="input" id="authOtp" type="text" placeholder="123456" style="margin-bottom: 12px;" />
+      <button class="btn btn-primary btn-block" type="button" onclick="submitAuth()">Continue</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "navix_usdt_exchange_v1";
+    const MIN_USDT = 50;
+    const BUY_RATE = 95.0;
+    const MERCHANT_UPI = "paytm.s27pqk4@pty";
+    const BEP20_ADDRESS = "0x93d922f60627d41A148b0Fd686Ca30A2157b75E5";
+    const TRC20_ADDRESS = "TBNNnYF8ontBYZY3x68UjLpUH2t4waiVtF";
+    const WHATSAPP_NUMBER = "918441935130";
+
+    const defaultState = {
+      user: null,
+      balanceUsdt: 0,
+      sellTier: "t1",
+      payoutMethod: "upi",
+      savedUpis: [],
+      draftUpi: "",
+      kycVerified: false,
+      referrals: 0,
+      referralEarnings: 0,
+      orders: []
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+      } catch {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    // Deterministic QR matrix renderer (no external CDN dependency)
+    function drawQrMatrix(canvasId, text) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const size = 25;
+      const cell = Math.floor(canvas.width / size);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      const isFinder = (r, c) =>
+        (r < 7 && c < 7) || (r < 7 && c >= size - 7) || (r >= size - 7 && c < 7);
+
+      const drawFinder = (ox, oy) => {
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 7; c++) {
+            const border = r === 0 || r === 6 || c === 0 || c === 6;
+            const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            ctx.fillStyle = border || center ? "#111827" : "#ffffff";
+            ctx.fillRect((ox + c) * cell, (oy + r) * cell, cell, cell);
+          }
+        }
+      };
+
+      drawFinder(0, 0);
+      drawFinder(size - 7, 0);
+      drawFinder(0, size - 7);
+
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (isFinder(r, c)) continue;
+          const bit = ((hash >>> ((r * size + c) % 24)) ^ (r * 31 + c * 17)) & 1;
+          if (bit) {
+            ctx.fillStyle = "#111827";
+            ctx.fillRect(c * cell, r * cell, cell, cell);
+          }
+        }
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.getElementById("view-" + tab)?.classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      if (tab === "deposit") {
+        drawQrMatrix("qrBep20", BEP20_ADDRESS);
+        drawQrMatrix("qrTrc20", TRC20_ADDRESS);
+      }
+      renderAll();
+    }
+
+    function copyText(text, label) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showToast(label || "Copied");
+    }
+
+    function setQuickBuy(val) {
+      document.getElementById("quickBuyUsdt").value = val;
+      syncQuickBuy();
+    }
+
+    function syncQuickBuy() {
+      const usdt = Math.max(0, Number(document.getElementById("quickBuyUsdt").value) || 0);
+      document.getElementById("quickBuyInr").textContent = "₹" + (usdt * BUY_RATE).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function openBuyModal(prefillUsdt) {
+      const val = Math.max(MIN_USDT, Number(prefillUsdt) || Number(document.getElementById("quickBuyUsdt").value) || MIN_USDT);
+      document.getElementById("buyModalUsdt").value = val;
+      updateBuyModal();
+      document.getElementById("buyModal").classList.add("open");
+    }
+
+    function updateBuyModal() {
+      const usdt = Math.max(MIN_USDT, Number(document.getElementById("buyModalUsdt").value) || MIN_USDT);
+      const inr = usdt * BUY_RATE;
+      document.getElementById("buyModalInr").textContent = "₹" + inr.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      drawQrMatrix("qrBuyUpi", `upi://pay?pa=${MERCHANT_UPI}&pn=Navix%20USDT&am=${inr.toFixed(2)}&cu=INR`);
+    }
+
+    function confirmBuyOrder() {
+      const usdt = Number(document.getElementById("buyModalUsdt").value) || 0;
+      const utr = document.getElementById("buyUtrInput").value.trim() || "MANUAL-UTR";
+      if (usdt < MIN_USDT) {
+        showToast("Minimum buy is 50 USDT");
+        return;
+      }
+      state.balanceUsdt = Number((state.balanceUsdt + usdt).toFixed(2));
+      const order = {
+        id: "BUY-" + Date.now().toString().slice(-6),
+        type: "BUY @ ₹95",
+        usdt,
+        inr: usdt * BUY_RATE,
+        ref: utr,
+        status: "Credited",
+        time: new Date().toLocaleString()
+      };
+      state.orders.unshift(order);
+      saveState();
+      closeModal("buyModal");
+      renderAll();
+      showToast(`Credited ${usdt} USDT`);
+    }
+
+    function submitDeposit() {
+      const network = document.getElementById("depNetwork").value;
+      const amount = Number(document.getElementById("depAmount").value) || 0;
+      const txHash = document.getElementById("depTxHash").value.trim();
+      const file = document.getElementById("depScreenshot").files[0];
+
+      if (amount < MIN_USDT) {
+        showToast("Minimum deposit is 50 USDT");
+        return;
+      }
+      if (!txHash && !file) {
+        showToast("Enter TxHash or upload screenshot");
+        return;
+      }
+
+      state.balanceUsdt = Number((state.balanceUsdt + amount).toFixed(2));
+      const order = {
+        id: "DEP-" + Date.now().toString().slice(-6),
+        type: `DEPOSIT (${network})`,
+        usdt: amount,
+        inr: 0,
+        ref: txHash || file.name,
+        status: "Credited",
+        time: new Date().toLocaleString()
+      };
+      state.orders.unshift(order);
+      document.getElementById("depTxHash").value = "";
+      document.getElementById("depScreenshot").value = "";
+      saveState();
+      renderAll();
+      showToast(`Deposited ${amount} USDT (${network})`);
+    }
+
+    function getTierRate(tier, amount) {
+      if (amount >= 1000) return 115.0;
+      if (amount >= 500) return 113.5;
+      if (tier === "t3") return 115.0;
+      if (tier === "t2") return 113.5;
+      return 112.0;
+    }
+
+    function selectSellTier(tier) {
+      state.sellTier = tier;
+      ["t1", "t2", "t3"].forEach((id) => {
+        const card = document.querySelector(`[data-tier="${id}"]`);
+        const dot = document.getElementById("dot-" + id);
+        const active = id === tier;
+        card?.classList.toggle("active", active);
+        if (dot) dot.textContent = active ? "✓" : "";
+      });
+      recalcSell();
+    }
+
+    function selectPayoutMethod(method) {
+      state.payoutMethod = method;
+      const isUpi = method === "upi";
+      document.getElementById("payoutOptUpi").classList.toggle("active", isUpi);
+      document.getElementById("payoutOptBank").classList.toggle("active", !isUpi);
+      document.getElementById("dot-upi").textContent = isUpi ? "✓" : "";
+      document.getElementById("dot-bank").textContent = !isUpi ? "✓" : "";
+      document.getElementById("sellUpiFields").style.display = isUpi ? "block" : "none";
+      document.getElementById("sellBankFields").style.display = isUpi ? "none" : "block";
+      document.getElementById("payoutDetailsTitle").textContent = isUpi ? "Account Details (UPI)" : "Account Details (Bank)";
+    }
+
+    function setSellAmount(val) {
+      document.getElementById("sellAmount").value = val;
+      recalcSell();
+    }
+
+    function useMaxSellBalance() {
+      document.getElementById("sellAmount").value = Math.max(MIN_USDT, state.balanceUsdt.toFixed(2));
+      recalcSell();
+    }
+
+    function recalcSell() {
+      const amount = Number(document.getElementById("sellAmount").value) || 0;
+      const rate = getTierRate(state.sellTier, amount);
+      const payout = amount * rate;
+      document.getElementById("sellEstimatedInr").textContent =
+        "₹" + payout.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("sellAvailableBalance").textContent = state.balanceUsdt.toFixed(2) + " USDT";
+
+      const note = document.getElementById("sellBalanceNote");
+      if (state.balanceUsdt < MIN_USDT) {
+        note.className = "alert alert-warn";
+        note.innerHTML = "Deposit at least <strong>50 USDT</strong> in the Deposit tab (or buy via UPI) to credit your balance before selling.";
+      } else {
+        note.className = "alert alert-ok";
+        note.innerHTML = `Balance ready: <strong>${state.balanceUsdt.toFixed(2)} USDT</strong> • Active Rate: <strong>₹${rate.toFixed(2)}</strong>`;
+      }
+    }
+
+    function saveDraftPayout() {
+      state.draftUpi = document.getElementById("sellUpiId").value.trim();
+      saveState();
+    }
+
+    function addSavedUpi() {
+      const val = document.getElementById("savedUpiInput").value.trim();
+      if (!val || !val.includes("@")) {
+        showToast("Enter a valid UPI ID");
+        return;
+      }
+      if (!state.savedUpis.includes(val)) state.savedUpis.push(val);
+      state.draftUpi = val;
+      document.getElementById("savedUpiInput").value = "";
+      saveState();
+      renderSavedUpis();
+      showToast("UPI ID saved");
+    }
+
+    function renderSavedUpis() {
+      const list = document.getElementById("savedUpiList");
+      const pills = document.getElementById("savedUpiPills");
+      list.innerHTML = "";
+      pills.innerHTML = "";
+
+      state.savedUpis.forEach((upi) => {
+        const b1 = document.createElement("button");
+        b1.type = "button";
+        b1.className = "pill active";
+        b1.textContent = upi;
+        b1.onclick = () => {
+          document.getElementById("sellUpiId").value = upi;
+          saveDraftPayout();
+          switchTab("sell");
+        };
+        list.appendChild(b1);
+
+        const b2 = document.createElement("button");
+        b2.type = "button";
+        b2.className = "pill";
+        b2.textContent = upi;
+        b2.onclick = () => {
+          document.getElementById("sellUpiId").value = upi;
+          saveDraftPayout();
+        };
+        pills.appendChild(b2);
+      });
+    }
+
+    function submitSellOrder() {
+      const amount = Number(document.getElementById("sellAmount").value) || 0;
+      if (amount < MIN_USDT) {
+        showToast("Minimum sell is 50 USDT");
+        return;
+      }
+      if (amount > state.balanceUsdt) {
+        showToast("Insufficient USDT balance. Deposit first.");
+        return;
+      }
+
+      let payoutTarget = "";
+      if (state.payoutMethod === "upi") {
+        payoutTarget = document.getElementById("sellUpiId").value.trim();
+        if (!payoutTarget || !payoutTarget.includes("@")) {
+          showToast("Enter a valid customer UPI ID");
+          return;
+        }
+        if (!state.savedUpis.includes(payoutTarget)) state.savedUpis.push(payoutTarget);
+        state.draftUpi = payoutTarget;
+      } else {
+        const holder = document.getElementById("sellBankHolder").value.trim();
+        const acc = document.getElementById("sellBankAcc").value.trim();
+        const ifsc = document.getElementById("sellBankIfsc").value.trim();
+        if (!holder || !acc || !ifsc) {
+          showToast("Complete all bank payout fields");
+          return;
+        }
+        payoutTarget = `${holder} (${acc} / ${ifsc})`;
+      }
+
+      const rate = getTierRate(state.sellTier, amount);
+      const inr = amount * rate;
+      state.balanceUsdt = Number((state.balanceUsdt - amount).toFixed(2));
+
+      const order = {
+        id: "SELL-" + Date.now().toString().slice(-6),
+        type: `SELL (${state.payoutMethod.toUpperCase()} @ ₹${rate})`,
+        usdt: amount,
+        inr,
+        ref: payoutTarget,
+        status: "Payout Processing",
+        time: new Date().toLocaleString()
+      };
+      state.orders.unshift(order);
+      saveState();
+      renderAll();
+
+      const msg = encodeURIComponent(
+        `Navix USDT Sell Order ${order.id}\nAmount: ${amount} USDT\nRate: ₹${rate}\nPayout INR: ₹${inr.toFixed(2)}\nAccount: ${payoutTarget}`
+      );
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank", "noopener");
+      showToast("Sell order submitted");
+    }
+
+    function openAuthModal(mode) {
+      document.getElementById("authModalTitle").textContent = mode === "signup" ? "Create Account" : "Login";
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function submitAuth() {
+      const name = document.getElementById("authName").value.trim() || "Navix Trader";
+      const email = document.getElementById("authEmail").value.trim() || "trader@navix.io";
+      state.user = { name, email };
+      saveState();
+      closeModal("authModal");
+      renderAll();
+      showToast("Signed in");
+    }
+
+    function markKycUploaded() {
+      state.kycVerified = true;
+      saveState();
+      renderAll();
+      showToast("KYC document attached");
+    }
+
+    function copyRefLink() {
+      copyText(document.getElementById("refLinkBox").textContent, "Referral link copied");
+    }
+
+    function openOrdersModal() {
+      renderOrders();
+      document.getElementById("ordersModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function renderOrders() {
+      const targets = [document.getElementById("homeOrdersList"), document.getElementById("modalOrdersList")];
+      const html = state.orders.length
+        ? state.orders.slice(0, 12).map((o) => `
+            <div class="order-item">
+              <div class="order-top">
+                <span>${o.id} • ${o.type}</span>
+                <span class="status-pill">${o.status}</span>
+              </div>
+              <div class="muted">${o.usdt} USDT${o.inr ? ` • ₹${o.inr.toFixed(2)}` : ""} • ${o.ref}</div>
+              <div class="muted">${o.time}</div>
+            </div>
+          `).join("")
+        : `<div class="muted">No orders yet. Deposit USDT or Buy @ ₹95 to get started.</div>`;
+
+      targets.forEach((el) => { if (el) el.innerHTML = html; });
+      document.getElementById("orderCountBadge").textContent = state.orders.length;
+    }
+
+    function renderAll() {
+      document.getElementById("homeUsdtBalance").textContent = state.balanceUsdt.toFixed(2) + " USDT";
+      document.getElementById("homeInrEstimate").textContent =
+        "₹" + (state.balanceUsdt * 112).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      if (state.user) {
+        document.getElementById("profileName").textContent = state.user.name;
+        document.getElementById("profileEmail").textContent = state.user.email;
+      }
+      const kycBadge = document.getElementById("kycBadge");
+      kycBadge.textContent = state.kycVerified ? "KYC Submitted" : "KYC Pending";
+
+      document.getElementById("sellUpiId").value = state.draftUpi || state.savedUpis[0] || "";
+      document.getElementById("refCount").textContent = state.referrals;
+      document.getElementById("refEarned").textContent = "₹" + state.referralEarnings;
+
+      selectPayoutMethod(state.payoutMethod);
+      selectSellTier(state.sellTier);
+      renderSavedUpis();
+      syncQuickBuy();
+      recalcSell();
+      renderOrders();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
