@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NAVIX USDT — Exchange Desk</title>
+  <style>
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #6d28d9;
+      --primary-light: #f3e8ff;
+      --primary-bg: #faf5ff;
+      --bg: #f3f4f8;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --green-text: #15803d;
+      --amber-bg: #fef3c7;
+      --amber-text: #b45309;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 88px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-title { font-size: 16px; font-weight: 800; line-height: 1.1; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); }
+    .auth-btns { display: flex; gap: 8px; }
+    .btn-outline {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Container & Views */
+    .container { max-width: 480px; margin: 0 auto; padding: 14px; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-title { margin: 0; font-size: 15.5px; font-weight: 700; }
+
+    /* Inputs */
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 6px;
+    }
+    input[type="number"],
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="file"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #f9fafb;
+      color: var(--text);
+      outline: none;
+      margin-bottom: 12px;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .hint { font-size: 11.5px; color: var(--muted); margin: -6px 0 12px; }
+    .error-text {
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+      margin: -6px 0 10px;
+      display: none;
+    }
+
+    /* Home */
+    .pill-tag {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hero-title { font-size: 24px; font-weight: 800; margin: 0 0 6px; text-align: center; }
+    .hero-rates-line { font-size: 18px; font-weight: 800; color: var(--primary); text-align: center; margin-bottom: 8px; }
+    .hero-desc { font-size: 13px; color: var(--muted); text-align: center; margin: 0 0 14px; }
+    .overview-box {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .overview-stat {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .overview-stat span { font-size: 11.5px; opacity: 0.9; display: block; }
+    .overview-stat strong { font-size: 16px; }
+    .action-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .btn-green {
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-weight: 700;
+      padding: 11px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-white {
+      border: none;
+      background: #fff;
+      color: var(--primary);
+      font-weight: 700;
+      padding: 11px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .btn-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-weight: 700;
+      padding: 11px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Option Cards */
+    .option-list { display: flex; flex-direction: column; gap: 10px; }
+    .option-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: #fff;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .option-card.active { border-color: var(--primary); background: var(--primary-bg); }
+    .option-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .option-info { flex: 1; }
+    .option-title { font-size: 14.5px; font-weight: 700; }
+    .option-sub { font-size: 12.5px; color: #4b5563; margin-top: 2px; }
+    .option-limits { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .badge-safe {
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-best {
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .radio-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: transparent;
+      flex-shrink: 0;
+    }
+    .option-card.active .radio-dot {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Payout / Payable Bar */
+    .payout-bar {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f5f3ff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #4b5563;
+    }
+    .payout-amount { font-size: 16.5px; font-weight: 800; color: var(--primary); }
+
+    /* Buy Timer & QR */
+    .timer-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 12px;
+    }
+    .upi-box {
+      border: 1.5px dashed #c4b5fd;
+      background: var(--primary-bg);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .verify-pill {
+      display: inline-block;
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .copy-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+    .copy-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Deposit Pills & Network Tabs */
+    .pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .pill-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-btn.active { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+    .net-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .net-tab {
+      padding: 11px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .net-tab.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
+    .warn-box {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .preview-grid { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .preview-grid img { width: 76px; height: 76px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+
+    /* Buttons */
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit-btn:active { background: var(--primary-dark); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 12px;
+      z-index: 60;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-icon { font-size: 20px; line-height: 1; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 22px 22px 0 0;
+      padding: 18px;
+    }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+    .auth-tab {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-tab.active { border-color: var(--primary); background: var(--primary-bg); color: var(--primary); }
+    .input-wrap { position: relative; }
+    .eye-btn {
+      position: absolute;
+      right: 12px;
+      top: 11px;
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .strength-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: -6px 0 6px; }
+    .strength-bars span { height: 4px; border-radius: 4px; background: #e5e7eb; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+      z-index: 200;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">NX</div>
+      <div>
+        <div class="brand-title">NAVIX USDT</div>
+        <div class="brand-sub" id="header-user-status">Exchange Desk • Guest</div>
+      </div>
+    </div>
+    <div class="auth-btns" id="header-auth-btns">
+      <button class="btn-outline" onclick="openAuthModal('login')">Login</button>
+      <button class="btn-primary" onclick="openAuthModal('signup')">Create Account</button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ================= HOME ================= -->
+    <section id="view-home" class="view active">
+      <div class="card">
+        <div style="text-align: center;">
+          <span class="pill-tag">⚡ Fast • Secure • Approval-Gated Desk</span>
+          <h1 class="hero-title">Buy &amp; Sell USDT</h1>
+          <div class="hero-rates-line">Buy ₹95 • Sell ₹112–₹115</div>
+          <p class="hero-desc">Convert USDT and INR seamlessly with TRC20 &amp; BEP20 support and 24/7 verified payouts.</p>
+        </div>
+
+        <div class="overview-box">
+          <div style="display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700;">
+            <span>⚡ Account Overview • Live</span>
+            <span id="home-pending-count">Pending: 0</span>
+          </div>
+          <div class="overview-grid">
+            <div class="overview-stat">
+              <span>Approved USDT Balance</span>
+              <strong id="home-approved-bal">0.00 USDT</strong>
+            </div>
+            <div class="overview-stat">
+              <span>Pending Approval</span>
+              <strong id="home-pending-bal">0.00 USDT</strong>
+            </div>
+          </div>
+          <div class="action-row">
+            <button class="btn-green" onclick="switchView('buy')">Buy @ ₹95</button>
+            <button class="btn-white" onclick="switchView('deposit')">Deposit</button>
+            <button class="btn-ghost" onclick="switchView('sell')">Sell USDT</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card" style="margin: 0; border: 1px solid var(--border);">
+            <div style="font-size: 11px; font-weight: 800; color: var(--green-text);">FIXED BUY RATE</div>
+            <div style="font-size: 20px; font-weight: 800; margin: 4px 0;">₹95.00</div>
+            <div style="font-size: 11.5px; color: var(--muted);">Per USDT • Min 50 USDT</div>
+          </div>
+          <div class="card" style="margin: 0; border: 1px solid var(--border);">
+            <div style="font-size: 11px; font-weight: 800; color: var(--primary);">TIERED SELL RATE</div>
+            <div style="font-size: 20px; font-weight: 800; margin: 4px 0;">₹112–₹115</div>
+            <div style="font-size: 11.5px; color: var(--muted);">UPI &amp; Bank Payouts</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= BUY USDT ================= -->
+    <section id="view-buy" class="view">
+      <div class="card">
+        <div class="timer-banner">
+          <span>⏱ Complete payment in</span>
+          <span id="buy-timer">04:53</span>
+        </div>
+
+        <label for="buy-usdt-input">USDT Amount (Min 50)</label>
+        <input type="number" id="buy-usdt-input" value="100" min="50" oninput="updateBuyCalc()" />
+
+        <div class="payout-bar" style="margin-top: 0; margin-bottom: 14px;">
+          <span>Payable INR</span>
+          <span id="buy-payable-inr" class="payout-amount">₹9,500.00</span>
+        </div>
+
+        <div class="upi-box">
+          <span class="verify-pill">✓ Do payment — payment auto verify</span>
+          <div style="font-weight: 800; font-size: 14px; color: var(--primary); margin-bottom: 8px;">Step 1: Pay via UPI</div>
+          <div class="copy-row">
+            <span style="flex: 1;">paytm.s27pqk4@pty</span>
+            <button class="copy-btn" onclick="copyText('paytm.s27pqk4@pty')">Copy</button>
+          </div>
+          <img
+            src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=paytm.s27pqk4@pty&pn=NAVIX%20USDT"
+            alt="UPI QR"
+            style="width: 165px; height: 165px; border-radius: 10px; background: #fff; padding: 6px;"
+          />
+          <div style="font-size: 12px; color: var(--muted); margin-top: 8px;">
+            Scan with any UPI app or pay directly to <strong>paytm.s27pqk4@pty</strong>
+          </div>
+        </div>
+
+        <label>Step 2: Select USDT Network</label>
+        <div class="net-tabs">
+          <button class="net-tab active" id="buy-net-trc20" onclick="selectBuyNetwork('TRC20')">TRC20</button>
+          <button class="net-tab" id="buy-net-bep20" onclick="selectBuyNetwork('BEP20')">BEP20</button>
+        </div>
+
+        <label for="buy-wallet-addr" id="buy-wallet-label">Step 3: Receive Wallet Address (TRC20)</label>
+        <input type="text" id="buy-wallet-addr" placeholder="Enter TRC20 address (starts with T)" />
+        <div class="hint" id="buy-wallet-hint">TRC20 addresses are 34 characters and start with T.</div>
+
+        <label for="buy-utr">Step 4: UPI UTR / Reference Number</label>
+        <input type="text" id="buy-utr" maxlength="12" placeholder="12-digit UTR number" />
+
+        <label for="buy-proof">Payment Screenshot (Optional)</label>
+        <input type="file" id="buy-proof" accept="image/*" />
+
+        <button class="submit-btn" onclick="submitBuyOrder()">Submit Buy Order</button>
+      </div>
+    </section>
+
+    <!-- ================= DEPOSIT USDT ================= -->
+    <section id="view-deposit" class="view">
+      <div class="card">
+        <div class="step-header">
+          <span class="step-badge">1</span>
+          <h3 class="step-title">Select Network &amp; Amount</h3>
+        </div>
+
+        <div class="net-tabs">
+          <button class="net-tab active" id="dep-tab-trc20" onclick="selectDepositNet('TRC20')">USDT TRC20</button>
+          <button class="net-tab" id="dep-tab-bep20" onclick="selectDepositNet('BEP20')">USDT BEP20</button>
+        </div>
+
+        <label for="dep-amount">Enter Amount (USDT)</label>
+        <input type="number" id="dep-amount" value="100" min="50" />
+        <div class="pills">
+          <button class="pill-btn" onclick="setDepAmount(50, this)">50</button>
+          <button class="pill-btn active" onclick="setDepAmount(100, this)">100</button>
+          <button class="pill-btn" onclick="setDepAmount(500, this)">500</button>
+          <button class="pill-btn" onclick="setDepAmount(1000, this)">1,000</button>
+        </div>
+
+        <label>Deposit Address (<span id="dep-net-label">TRC20</span>)</label>
+        <div class="copy-row">
+          <span id="dep-addr-text" style="flex: 1;">TBNNnYF8ontBYZY3x68UjLpUH2t4waiVtF</span>
+          <button class="copy-btn" onclick="copyDepositAddr()">Copy</button>
+        </div>
+
+        <div class="warn-box">
+          ⚠ Only send USDT on <span id="dep-warn-net">TRC20</span> to this address. Sending other assets or wrong networks may result in permanent loss.
+        </div>
+
+        <button class="submit-btn" onclick="openDepositConfirmModal()">I Have Sent USDT</button>
+      </div>
+    </section>
+
+    <!-- ================= SELL USDT ================= -->
+    <section id="view-sell" class="view">
+      <div class="card">
+        <div class="step-header">
+          <span class="step-badge">1</span>
+          <h3 class="step-title">Amount &amp; Fund Type</h3>
+        </div>
+
+        <label id="sell-min-label" for="sell-usdt-input">USDT Amount to Sell (Min 50)</label>
+        <input type="number" id="sell-usdt-input" value="100" min="50" max="10000" oninput="updateSellCalc()" />
+        <div id="sell-limit-error" class="error-text"></div>
+
+        <div class="option-list">
+          <div class="option-card active" data-fund="CDM Funds" data-rate="112.00" data-min="50" data-max="10000" onclick="selectSellFund(this)">
+            <div class="option-icon">🏧</div>
+            <div class="option-info">
+              <div class="option-title">CDM Funds</div>
+              <div class="option-sub">1 USDT = <strong>₹112.00</strong></div>
+              <div class="option-limits">Min 50 • Max 10,000 USDT</div>
+            </div>
+            <span class="badge-safe">Best Rate</span>
+            <div class="radio-dot">✓</div>
+          </div>
+
+          <div class="option-card" data-fund="Gaming Funds" data-rate="113.00" data-min="100" data-max="10000" onclick="selectSellFund(this)">
+            <div class="option-icon">🎰</div>
+            <div class="option-info">
+              <div class="option-title">Gaming Funds</div>
+              <div class="option-sub">1 USDT = <strong>₹113.00</strong></div>
+              <div class="option-limits">Min 100 • Max 10,000 USDT</div>
+            </div>
+            <div class="radio-dot"></div>
+          </div>
+
+          <div class="option-card" data-fund="RAT Funds" data-rate="115.00" data-min="250" data-max="10000" onclick="selectSellFund(this)">
+            <div class="option-icon">🔥</div>
+            <div class="option-info">
+              <div class="option-title">RAT Funds</div>
+              <div class="option-sub">1 USDT = <strong>₹115.00</strong></div>
+              <div class="option-limits">Min 250 • Max 10,000 USDT</div>
+            </div>
+            <span class="badge-best">High Rate</span>
+            <div class="radio-dot"></div>
+          </div>
+        </div>
+
+        <div class="payout-bar">
+          <span id="sell-rate-label">Est. Payout (₹112.00/USDT)</span>
+          <span id="sell-total-payout" class="payout-amount">₹11,200.00</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="step-header">
+          <span class="step-badge">2</span>
+          <h3 class="step-title">Payout Method</h3>
+        </div>
+        <div class="option-list">
+          <div class="option-card active" onclick="selectPayoutMethod('UPI', this)">
+            <div class="option-icon" style="font-size: 13px; font-weight: 800; color: var(--green);">UPI▸</div>
+            <div class="option-info">
+              <div class="option-title">UPI</div>
+              <div class="option-sub">Instant transfer to your UPI ID</div>
+            </div>
+            <div class="radio-dot">✓</div>
+          </div>
+          <div class="option-card" onclick="selectPayoutMethod('BANK', this)">
+            <div class="option-icon">🏦</div>
+            <div class="option-info">
+              <div class="option-title">Bank Transfer</div>
+              <div class="option-sub">IMPS / NEFT transfer to your bank account</div>
+            </div>
+            <div class="radio-dot"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="step-header">
+          <span class="step-badge">3</span>
+          <h3 class="step-title" id="payout-details-title">UPI Payout Details</h3>
+        </div>
+
+        <div id="upi-fields">
+          <label for="sell-upi-id">Your UPI ID</label>
+          <input type="text" id="sell-upi-id" placeholder="name@okaxis / number@ybl" />
+        </div>
+
+        <div id="bank-fields" style="display: none;">
+          <label for="bank-holder">Account Holder Name</label>
+          <input type="text" id="bank-holder" placeholder="Full Name" />
+          <label for="bank-acc">Account Number</label>
+          <input type="text" id="bank-acc" placeholder="Enter Account Number" />
+          <label for="bank-ifsc">IFSC Code</label>
+          <input type="text" id="bank-ifsc" placeholder="SBIN0001234" />
+        </div>
+
+        <button class="submit-btn" onclick="submitSellRequest()">Submit Sell Request</button>
+      </div>
+    </section>
+
+    <!-- ================= REFERRAL ================= -->
+    <section id="view-referral" class="view">
+      <div class="card">
+        <h3 style="margin: 0 0 8px;">Referral Program</h3>
+        <p style="font-size: 13px; color: var(--muted); margin: 0 0 12px;">
+          Share your referral link and earn rewards on verified trades.
+        </p>
+        <div class="copy-row">
+          <span id="ref-link" style="flex: 1;">https://cryptoxnavi.github.io/Navixchnge/?ref=NAVIX100</span>
+          <button class="copy-btn" onclick="copyText(document.getElementById('ref-link').textContent)">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROFILE ================= -->
+    <section id="view-profile" class="view">
+      <div class="card">
+        <h3 style="margin: 0 0 6px;" id="profile-name">Guest Account</h3>
+        <div style="font-size: 13px; color: var(--muted); margin-bottom: 14px;" id="profile-email">Not signed in</div>
+        <div class="payout-bar" style="margin-top: 0; margin-bottom: 14px;">
+          <span>Approved Balance</span>
+          <span id="profile-balance" class="payout-amount">0.00 USDT</span>
+        </div>
+        <button class="submit-btn" id="profile-auth-btn" onclick="openAuthModal('signup')">Create Account / Login</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="switchView('home')">
+      <span class="nav-icon">🏠</span><span>Home</span>
+    </button>
+    <button class="nav-item" id="nav-deposit" onclick="switchView('deposit')">
+      <span class="nav-icon">⬇️</span><span>Deposit</span>
+    </button>
+    <button class="nav-item" id="nav-sell" onclick="switchView('sell')">
+      <span class="nav-icon">⊖</span><span>Sell USDT</span>
+    </button>
+    <button class="nav-item" id="nav-referral" onclick="switchView('referral')">
+      <span class="nav-icon">👥</span><span>Referral</span>
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="switchView('profile')">
+      <span class="nav-icon">👤</span><span>Profile</span>
+    </button>
+  </nav>
+
+  <!-- ================= AUTH MODAL ================= -->
+  <div class="modal-backdrop" id="auth-modal">
+    <div class="modal-sheet">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <div class="brand-logo">NX</div>
+          <div>
+            <div style="font-weight: 800; font-size: 16px;" id="auth-modal-title">Create Account</div>
+            <div style="font-size: 12px; color: var(--muted);">Start trading USDT securely in seconds</div>
+          </div>
+        </div>
+        <button onclick="closeAuthModal()" style="border: none; background: none; font-size: 20px; cursor: pointer;">✕</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab" id="tab-login" onclick="setAuthTab('login')">Login</button>
+        <button class="auth-tab active" id="tab-signup" onclick="setAuthTab('signup')">Sign Up</button>
+      </div>
+
+      <div id="signup-fields">
+        <label for="auth-name">Full Name</label>
+        <input type="text" id="auth-name" placeholder="Your full name" />
+      </div>
+
+      <label for="auth-email">Email or Mobile</label>
+      <input type="text" id="auth-email" placeholder="you@example.com or 10-digit mobile" />
+
+      <label for="auth-pass">Password</label>
+      <div class="input-wrap">
+        <input type="password" id="auth-pass" placeholder="Enter password" oninput="updateStrength()" />
+        <button class="eye-btn" type="button" onclick="togglePass('auth-pass')">👁</button>
+      </div>
+      <div class="strength-bars" id="strength-bars">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="hint">Use 8+ characters with numbers &amp; symbols.</div>
+
+      <div id="confirm-pass-wrap">
+        <label for="auth-pass2">Confirm Password</label>
+        <div class="input-wrap">
+          <input type="password" id="auth-pass2" placeholder="Re-enter password" />
+          <button class="eye-btn" type="button" onclick="togglePass('auth-pass2')">👁</button>
+        </div>
+
+        <label for="auth-ref">Referral Code (Optional)</label>
+        <input type="text" id="auth-ref" placeholder="e.g. NAVIX100" />
+
+        <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 14px;">
+          <input type="checkbox" id="auth-terms" checked style="width: auto; margin: 0;" />
+          <span>I agree to Navix USDT Terms &amp; Privacy Policy</span>
+        </label>
+      </div>
+
+      <button class="submit-btn" id="auth-submit-btn" onclick="handleAuthSubmit()">Create Account</button>
+      <div style="text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 10px;">
+        Protected by 256-bit encryption • New accounts start at 0.00 USDT
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= DEPOSIT VERIFICATION MODAL ================= -->
+  <div class="modal-backdrop" id="deposit-modal">
+    <div class="modal-sheet">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="margin: 0; font-size: 16px;">Confirm Deposit</h3>
+        <button onclick="closeDepositModal()" style="border: none; background: none; font-size: 20px; cursor: pointer;">✕</button>
+      </div>
+
+      <div id="dep-verify-status" style="padding: 12px; border-radius: 12px; background: var(--primary-bg); color: var(--primary); font-weight: 700; font-size: 13px; margin-bottom: 12px;">
+        ⏳ Verifying on blockchain...
+      </div>
+
+      <div id="dep-manual-box" style="display: none;">
+        <label for="dep-txid">Transaction Hash / TXID</label>
+        <input type="text" id="dep-txid" placeholder="Paste TXID / Hash" />
+        <label for="dep-screenshots">Upload Screenshots (Up to 3)</label>
+        <input type="file" id="dep-screenshots" accept="image/*" multiple onchange="previewScreenshots(this)" />
+        <div class="preview-grid" id="dep-preview-grid"></div>
+        <button class="submit-btn" onclick="submitManualDeposit()">Submit Manual Verification</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // ======= State =======
+    const DEPOSIT_ADDRS = {
+      TRC20: 'TBNNnYF8ontBYZY3x68UjLpUH2t4waiVtF',
+      BEP20: '0x93d922f60627d41A148b0Fd686Ca30A2157b75E5'
+    };
+
+    let state = {
+      user: JSON.parse(localStorage.getItem('navix_user') || 'null'),
+      pendingUSDT: 0,
+      buyNet: 'TRC20',
+      depNet: 'TRC20',
+      fundType: 'CDM Funds',
+      sellRate: 112.00,
+      sellMin: 50,
+      sellMax: 10000,
+      payoutMethod: 'UPI'
+    };
+
+    function switchView(view) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('view-' + view).classList.add('active');
+      document.getElementById('nav-' + view).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => (t.style.display = 'none'), 2600);
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text).catch(() => {});
+      showToast('Copied!');
+    }
+
+    function renderUser() {
+      const statusEl = document.getElementById('header-user-status');
+      const btnsEl = document.getElementById('header-auth-btns');
+      const nameEl = document.getElementById('profile-name');
+      const emailEl = document.getElementById('profile-email');
+      const balEl = document.getElementById('profile-balance');
+      const authBtn = document.getElementById('profile-auth-btn');
+
+      if (state.user) {
+        statusEl.textContent = `Exchange Desk • ${state.user.name}`;
+        btnsEl.innerHTML = `<button class="btn-outline" onclick="logoutUser()">Logout</button>`;
+        nameEl.textContent = state.user.name;
+        emailEl.textContent = state.user.email;
+        balEl.textContent = `${(state.user.balance || 0).toFixed(2)} USDT`;
+        authBtn.textContent = 'Logout';
+        authBtn.onclick = logoutUser;
+        document.getElementById('home-approved-bal').textContent = `${(state.user.balance || 0).toFixed(2)} USDT`;
+      } else {
+        statusEl.textContent = 'Exchange Desk • Guest';
+        btnsEl.innerHTML = `
+          <button class="btn-outline" onclick="openAuthModal('login')">Login</button>
+          <button class="btn-primary" onclick="openAuthModal('signup')">Create Account</button>
+        `;
+        nameEl.textContent = 'Guest Account';
+        emailEl.textContent = 'Not signed in';
+        balEl.textContent = '0.00 USDT';
+        authBtn.textContent = 'Create Account / Login';
+        authBtn.onclick = () => openAuthModal('signup');
+        document.getElementById('home-approved-bal').textContent = '0.00 USDT';
+      }
+      document.getElementById('home-pending-bal').textContent = `${state.pendingUSDT.toFixed(2)} USDT`;
+      document.getElementById('home-pending-count').textContent = `Pending: ${state.pendingUSDT > 0 ? 1 : 0}`;
+    }
+
+    // ======= Buy USDT =======
+    let buySeconds = 4 * 60 + 53;
+    setInterval(() => {
+      if (buySeconds > 0) buySeconds--;
+      const m = String(Math.floor(buySeconds / 60)).padStart(2, '0');
+      const s = String(buySeconds % 60).padStart(2, '0');
+      const el = document.getElementById('buy-timer');
+      if (el) el.textContent = `${m}:${s}`;
+    }, 1000);
+
+    function updateBuyCalc() {
+      const amt = parseFloat(document.getElementById('buy-usdt-input').value) || 0;
+      const inr = amt * 95;
+      document.getElementById('buy-payable-inr').textContent =
+        `₹${inr.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function selectBuyNetwork(net) {
+      state.buyNet = net;
+      document.getElementById('buy-net-trc20').classList.toggle('active', net === 'TRC20');
+      document.getElementById('buy-net-bep20').classList.toggle('active', net === 'BEP20');
+      document.getElementById('buy-wallet-label').textContent = `Step 3: Receive Wallet Address (${net})`;
+      const input = document.getElementById('buy-wallet-addr');
+      const hint = document.getElementById('buy-wallet-hint');
+      if (net === 'TRC20') {
+        input.placeholder = 'Enter TRC20 address (starts with T)';
+        hint.textContent = 'TRC20 addresses are 34 characters and start with T.';
+      } else {
+        input.placeholder = 'Enter BEP20 address (starts with 0x)';
+        hint.textContent = 'BEP20 addresses are 42 characters and start with 0x.';
+      }
+    }
+
+    function submitBuyOrder() {
+      const amt = parseFloat(document.getElementById('buy-usdt-input').value) || 0;
+      const addr = document.getElementById('buy-wallet-addr').value.trim();
+      const utr = document.getElementById('buy-utr').value.trim();
+      if (amt < 50) return showToast('Minimum buy is 50 USDT');
+      if (state.buyNet === 'TRC20' && (!addr.startsWith('T') || addr.length < 30)) {
+        return showToast('Enter a valid TRC20 address starting with T');
+      }
+      if (state.buyNet === 'BEP20' && (!addr.startsWith('0x') || addr.length < 40)) {
+        return showToast('Enter a valid BEP20 address starting with 0x');
+      }
+      if (!/^\d{12}$/.test(utr)) return showToast('Enter a valid 12-digit UTR number');
+      state.pendingUSDT += amt;
+      renderUser();
+      showToast(`Buy order submitted for ${amt} USDT (${state.buyNet})`);
+    }
+
+    // ======= Deposit USDT =======
+    function selectDepositNet(net) {
+      state.depNet = net;
+      document.getElementById('dep-tab-trc20').classList.toggle('active', net === 'TRC20');
+      document.getElementById('dep-tab-bep20').classList.toggle('active', net === 'BEP20');
+      document.getElementById('dep-net-label').textContent = net;
+      document.getElementById('dep-warn-net').textContent = net;
+      document.getElementById('dep-addr-text').textContent = DEPOSIT_ADDRS[net];
+    }
+
+    function setDepAmount(val, btn) {
+      document.getElementById('dep-amount').value = val;
+      document.querySelectorAll('.pills .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function copyDepositAddr() {
+      copyText(DEPOSIT_ADDRS[state.depNet]);
+    }
+
+    function openDepositConfirmModal() {
+      const amt = parseFloat(document.getElementById('dep-amount').value) || 0;
+      if (amt < 50) return showToast('Minimum deposit is 50 USDT');
+      const modal = document.getElementById('deposit-modal');
+      const status = document.getElementById('dep-verify-status');
+      const manual = document.getElementById('dep-manual-box');
+      status.textContent = '⏳ Verifying on blockchain...';
+      manual.style.display = 'none';
+      modal.classList.add('open');
+
+      setTimeout(() => {
+        status.textContent = 'Automatic check pending — submit TXID or screenshots below.';
+        manual.style.display = 'block';
+      }, 2000);
+    }
+
+    function closeDepositModal() {
+      document.getElementById('deposit-modal').classList.remove('open');
+    }
+
+    function previewScreenshots(input) {
+      const grid = document.getElementById('dep-preview-grid');
+      grid.innerHTML = '';
+      Array.from(input.files || []).slice(0, 3).forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          grid.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function submitManualDeposit() {
+      const amt = parseFloat(document.getElementById('dep-amount').value) || 0;
+      const txid = document.getElementById('dep-txid').value.trim();
+      if (!txid) return showToast('Please enter Transaction Hash / TXID');
+      state.pendingUSDT += amt;
+      renderUser();
+      closeDepositModal();
+      showToast(`Deposit proof submitted (${amt} USDT)`);
+    }
+
+    // ======= Sell USDT =======
+    function selectSellFund(el) {
+      el.parentElement.querySelectorAll('.option-card').forEach(c => {
+        c.classList.remove('active');
+        c.querySelector('.radio-dot').textContent = '';
+      });
+      el.classList.add('active');
+      el.querySelector('.radio-dot').textContent = '✓';
+
+      state.fundType = el.dataset.fund;
+      state.sellRate = parseFloat(el.dataset.rate);
+      state.sellMin = parseFloat(el.dataset.min);
+      state.sellMax = parseFloat(el.dataset.max);
+
+      const input = document.getElementById('sell-usdt-input');
+      input.min = state.sellMin;
+      input.max = state.sellMax;
+      document.getElementById('sell-min-label').textContent = `USDT Amount to Sell (Min ${state.sellMin})`;
+      updateSellCalc();
+    }
+
+    function updateSellCalc() {
+      const amt = parseFloat(document.getElementById('sell-usdt-input').value) || 0;
+      const err = document.getElementById('sell-limit-error');
+      if (amt > 0 && amt < state.sellMin) {
+        err.style.display = 'block';
+        err.textContent = `Minimum for ${state.fundType} is ${state.sellMin} USDT`;
+      } else if (amt > state.sellMax) {
+        err.style.display = 'block';
+        err.textContent = `Maximum for ${state.fundType} is ${state.sellMax.toLocaleString('en-IN')} USDT`;
+      } else {
+        err.style.display = 'none';
+      }
+      const payout = amt * state.sellRate;
+      document.getElementById('sell-rate-label').textContent = `Est. Payout (₹${state.sellRate.toFixed(2)}/USDT)`;
+      document.getElementById('sell-total-payout').textContent =
+        `₹${payout.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function selectPayoutMethod(method, el) {
+      state.payoutMethod = method;
+      el.parentElement.querySelectorAll('.option-card').forEach(c => {
+        c.classList.remove('active');
+        c.querySelector('.radio-dot').textContent = '';
+      });
+      el.classList.add('active');
+      el.querySelector('.radio-dot').textContent = '✓';
+
+      document.getElementById('upi-fields').style.display = method === 'UPI' ? 'block' : 'none';
+      document.getElementById('bank-fields').style.display = method === 'BANK' ? 'block' : 'none';
+      document.getElementById('payout-details-title').textContent =
+        method === 'UPI' ? 'UPI Payout Details' : 'Bank Transfer Details';
+    }
+
+    function submitSellRequest() {
+      const amt = parseFloat(document.getElementById('sell-usdt-input').value) || 0;
+      if (amt < state.sellMin || amt > state.sellMax) {
+        return showToast(`Enter between ${state.sellMin} and ${state.sellMax} USDT`);
+      }
+      if (state.payoutMethod === 'UPI') {
+        const upi = document.getElementById('sell-upi-id').value.trim();
+        if (!upi) return showToast('Please enter your UPI ID');
+      } else {
+        const acc = document.getElementById('bank-acc').value.trim();
+        const ifsc = document.getElementById('bank-ifsc').value.trim();
+        if (!acc || !ifsc) return showToast('Please enter Account Number and IFSC');
+      }
+      const total = (amt * state.sellRate).toLocaleString('en-IN', { minimumFractionDigits: 2 });
+      showToast(`Sell request submitted: ${amt} USDT (${state.fundType}) = ₹${total}`);
+    }
+
+    // ======= Auth Modal =======
+    let authMode = 'signup';
+    function openAuthModal(mode) {
+      setAuthTab(mode);
+      document.getElementById('auth-modal').classList.add('open');
+    }
+    function closeAuthModal() {
+      document.getElementById('auth-modal').classList.remove('open');
+    }
+    function setAuthTab(mode) {
+      authMode = mode;
+      const isSignup = mode === 'signup';
+      document.getElementById('tab-login').classList.toggle('active', !isSignup);
+      document.getElementById('tab-signup').classList.toggle('active', isSignup);
+      document.getElementById('signup-fields').style.display = isSignup ? 'block' : 'none';
+      document.getElementById('confirm-pass-wrap').style.display = isSignup ? 'block' : 'none';
+      document.getElementById('auth-modal-title').textContent = isSignup ? 'Create Account' : 'Login';
+      document.getElementById('auth-submit-btn').textContent = isSignup ? 'Create Account' : 'Login';
+    }
+    function togglePass(id) {
+      const el = document.getElementById(id);
+      el.type = el.type === 'password' ? 'text' : 'password';
+    }
+    function updateStrength() {
+      const v = document.getElementById('auth-pass').value;
+      let score = 0;
+      if (v.length >= 8) score++;
+      if (/[0-9]/.test(v)) score++;
+      if (/[^A-Za-z0-9]/.test(v)) score++;
+      if (v.length >= 12) score++;
+      const bars = document.querySelectorAll('#strength-bars span');
+      bars.forEach((b, i) => {
+        b.style.background = i < score ? '#7c3aed' : '#e5e7eb';
+      });
+    }
+    function handleAuthSubmit() {
+      const email = document.getElementById('auth-email').value.trim();
+      const pass = document.getElementById('auth-pass').value;
+      if (!email || !pass) return showToast('Enter email/mobile and password');
+      if (authMode === 'signup') {
+        const name = document.getElementById('auth-name').value.trim();
+        const pass2 = document.getElementById('auth-pass2').value;
+        const terms = document.getElementById('auth-terms').checked;
+        if (!name) return showToast('Please enter your full name');
+        if (pass !== pass2) return showToast('Passwords do not match');
+        if (!terms) return showToast('Please accept Terms & Privacy Policy');
+        state.user = { name, email, balance: 0 };
+      } else {
+        const existing = JSON.parse(localStorage.getItem('navix_user') || 'null');
+        state.user = existing && existing.email === email ? existing : { name: email.split('@')[0], email, balance: 0 };
+      }
+      localStorage.setItem('navix_user', JSON.stringify(state.user));
+      renderUser();
+      closeAuthModal();
+      showToast(authMode === 'signup' ? 'Account created!' : 'Logged in!');
+    }
+    function logoutUser() {
+      state.user = null;
+      localStorage.removeItem('navix_user');
+      renderUser();
+      showToast('Logged out');
+    }
+
+    // Init
+    renderUser();
+    updateBuyCalc();
+    updateSellCalc();
+  </script>
+</body>
+</html>
